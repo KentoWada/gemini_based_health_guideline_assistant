@@ -7,9 +7,7 @@ MODELS = ["gemini-3.8-flash", "gemini-3-flash-preview"]
 RETRIES = 3 
 RETRYABLES = (429, 500, 503)
 
-client = genai.Client(
-        http_options=types.HttpOptions)(timeout=3000)
-    )
+client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
 
 def ask(contents):
     for model in MODELS:
