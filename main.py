@@ -13,7 +13,7 @@ def ask(contents):
     for model in MODELS:
         for attempt in range(RETRIES):
             try: 
-                reponse = client.models.generate_content(
+                response = client.models.generate_content(
                         model=model,
                         contents=contents,
                     )
