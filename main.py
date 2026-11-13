@@ -22,8 +22,12 @@ def ask(contents):
             except errors.APIError as e:
                 if e.code not in RETRYABLES:
                     raise
+
+                print(f"{model} failed with {e.code}, Attempt: {attempt+1}, Waiting: {2**attempt}s")
                 time.sleep(2**attempt)
 
     return None
 
+start = time.perf_counter()
 print(ask("Say hello."))
+print(f"Took {time.perf_counter() - start:.1f}'s")
