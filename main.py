@@ -5,7 +5,7 @@ from google.genai import errors, types
 
 MODELS = ["gemini-3.8-flash", "gemini-3-flash-preview"]
 RETRIES = 3 
-RETRYABLES = (429, 500, 503)
+RETRYABLES = (429, 500, 503, 504)
 
 client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
 
