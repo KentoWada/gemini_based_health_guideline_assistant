@@ -1,13 +1,15 @@
 import time
 from google import genai
-from google.genai import errors
+from google.genai import errors, types
 
 
 MODELS = ["gemini-3.8-flash", "gemini-3-flash-preview"]
 RETRIES = 3 
 RETRYABLES = (429, 500, 503)
 
-client = genai.Client()
+client = genai.Client(
+        http_options=types.HttpOptions)(timeout=3000)
+    )
 
 def ask(contents):
     for model in MODELS:
