@@ -29,20 +29,25 @@ def ask(contents):
     return None
 
 def chat():
+    history = []
+
     try:
         while True:
             user_text = input("you: ")
             if not user_text.strip():
                 continue
 
+            history.append(types.Content(role="user", parts=[types.Part(text=user_text)]))
             reply = ask(user_text)
 
             if reply == None:
+                history.pop()
                 print("Bot: Please try again.")
 
             else:
-                print(f"You: {reply}")
-    
+                history.append(types.Content(role="model", parts=[types.Part(text=reply)]))
+                print(f"Bot: {reply}")
+
     except(KeyboardInterrupt, EOFError):
         print("\nBye.")
 
