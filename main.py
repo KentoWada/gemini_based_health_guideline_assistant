@@ -28,6 +28,22 @@ def ask(contents):
 
     return None
 
-start = time.perf_counter()
-print(ask("Say hello."))
-print(f"Took {time.perf_counter() - start:.1f}'s")
+def chat():
+    try:
+        while True:
+            user_text = input("you: ")
+            if not user_text.strip():
+                continue
+
+            reply = ask(user_text)
+
+            if reply == None:
+                print("Bot: Please try again.")
+
+            else:
+                print(f"You: {reply}")
+    
+    except(KeyboardInterrupt, EOFError):
+        print("\n Bye.")
+
+chat()
