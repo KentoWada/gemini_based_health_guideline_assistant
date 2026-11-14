@@ -40,7 +40,7 @@ def chat():
             history.append(types.Content(role="user", parts=[types.Part(text=user_text)]))
             reply = ask(history)
 
-            if reply == None:
+            if reply is None:
                 history.pop()
                 print("Bot: Please try again.")
 
