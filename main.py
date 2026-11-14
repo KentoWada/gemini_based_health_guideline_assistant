@@ -23,7 +23,7 @@ def ask(contents):
                 if e.code not in RETRYABLES:
                     raise
 
-                print(f"{model} failed with {e.code}, Attempt: {attempt+1}, Waiting: {2**attempt}s")
+                #print(f"{model} failed with {e.code}, Attempt: {attempt+1}, Waiting: {2**attempt}s")
                 time.sleep(2**attempt)
 
     return None
@@ -44,6 +44,6 @@ def chat():
                 print(f"You: {reply}")
     
     except(KeyboardInterrupt, EOFError):
-        print("\n Bye.")
+        print("\nBye.")
 
 chat()
