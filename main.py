@@ -38,7 +38,7 @@ def chat():
                 continue
 
             history.append(types.Content(role="user", parts=[types.Part(text=user_text)]))
-            reply = ask(user_text)
+            reply = ask(history)
 
             if reply == None:
                 history.pop()
