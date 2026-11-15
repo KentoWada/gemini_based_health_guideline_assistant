@@ -39,8 +39,12 @@ def save_chat(history, path):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 def load_chat(path):
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+    except FileNotFoundError:
+        return None
 
     return [
             types.Content(role=item["role"], parts=[types.Part(text=item["text"])])
