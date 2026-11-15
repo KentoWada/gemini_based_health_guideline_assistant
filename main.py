@@ -34,9 +34,18 @@ def save_chat(history, path):
             {"role": message.role, "text": "".join(part.text for part in message.parts)}
             for message in history
         ]
-    
+
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+
+def load_chat(path):
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    return [
+            types.Content(role=item["role"], parts=[types.Part(text=item["text"])])
+            for item in data
+        ]
 
 def chat():
     history = []
