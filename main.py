@@ -1,4 +1,5 @@
 import time
+import json
 from google import genai
 from google.genai import errors, types
 
@@ -27,6 +28,15 @@ def ask(contents):
                 time.sleep(2**attempt)
 
     return None
+
+def save_chat(history, path):
+    data = [
+            {"role": message.role, "text": "".join(part.text for part in message.parts)}
+            for message in history
+        ]
+    
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
 
 def chat():
     history = []
