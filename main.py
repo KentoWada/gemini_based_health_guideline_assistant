@@ -29,14 +29,22 @@ def ask(contents):
 
     return None
 
-def save_chat(history, path):
+def save_chat(history, path, overwrite=False):
     data = [
             {"role": message.role, "text": "".join(part.text for part in message.parts)}
             for message in history
         ]
 
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    mode = "w" if overwrite else "x"
+
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+
+    except FileExistsError:
+        return False
+
+    return True
 
 def load_chat(path):
     try:
