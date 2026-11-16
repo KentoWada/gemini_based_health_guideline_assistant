@@ -1,5 +1,6 @@
 import time
 import json
+from pathlib import Path
 from google import genai
 from google.genai import errors, types
 
@@ -7,6 +8,7 @@ from google.genai import errors, types
 MODELS = ["gemini-3.8-flash", "gemini-3-flash-preview"]
 RETRIES = 3 
 RETRYABLES = (429, 500, 503, 504)
+SAVE_DIR = Path(__file__).parent / "chats"
 
 client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
 
@@ -58,6 +60,14 @@ def load_chat(path):
             types.Content(role=item["role"], parts=[types.Part(text=item["text"])])
             for item in data
         ]
+
+def chat_path(name):
+    name = name.strip()
+    if not name or name!=Path(name).name:
+        return None
+    
+    SAVE_DIR.mkdir(exist_ok=True)
+    return SAVE_DIR / f"{name}.json"
 
 def chat():
     history = []
