@@ -48,6 +48,7 @@ def save_chat(history, path, overwrite=False):
 
     return True
 
+#loads data from a saved into the history inorder to continue with a chat
 def load_chat(path):
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -61,6 +62,7 @@ def load_chat(path):
             for item in data
         ]
 
+#creates the file at the path and returns the path
 def chat_path(name):
     name = name.strip()
     if not name or name!=Path(name).name:
@@ -69,6 +71,7 @@ def chat_path(name):
     SAVE_DIR.mkdir(exist_ok=True)
     return SAVE_DIR / f"{name}.json"
 
+#offers the saving option and calls the save_history function.
 def offer_save(history):
     if history and history[-1].role == "user":
         history.pop()
@@ -99,6 +102,8 @@ def offer_save(history):
     except(KeyboardInterrupt, EOFError):
         print("\nNot saved.")
 
+
+#main chat loop
 def chat():
     history = []
 
