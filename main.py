@@ -69,6 +69,36 @@ def chat_path(name):
     SAVE_DIR.mkdir(exist_ok=True)
     return SAVE_DIR / f"{name}.json"
 
+def offer_save(history):
+    if history and history[-1].role == "user":
+        history.pop()
+
+    if not history:
+        return
+
+    try:
+        answer = input("\nSave your chat ? (y/n)").strip().lower()
+
+        if answer != "y":
+            return
+
+        while True:
+            name = input("Name: ")
+            path = chat_path(name)
+
+            if path is None:
+                print("Invalid name, dont use slashes.")
+                continue
+
+            if save_history(history, path):
+                print(f"Chat saved as {path.name}.json")
+                return
+
+            print("That name is taken, pick another name.")
+
+    except(KeyboardInterrupt, EOFError):
+        print("\nNot saved.")
+
 def chat():
     history = []
 
@@ -90,6 +120,7 @@ def chat():
                 print(f"Bot: {reply}")
 
     except(KeyboardInterrupt, EOFError):
+        offer_save(history)
         print("\nBye.")
 
 chat()
