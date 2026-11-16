@@ -12,6 +12,7 @@ SAVE_DIR = Path(__file__).parent / "chats"
 
 client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
 
+#sends the prompt to the model via the api
 def ask(contents):
     for model in MODELS:
         for attempt in range(RETRIES):
@@ -31,6 +32,7 @@ def ask(contents):
 
     return None
 
+#function that saves the chat.
 def save_chat(history, path, overwrite=False):
     data = [
             {"role": message.role, "text": "".join(part.text for part in message.parts)}
