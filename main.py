@@ -12,6 +12,7 @@ SAVE_DIR = Path(__file__).parent / "chats"
 
 client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
 
+
 #sends the prompt to the model via the api
 def ask(contents):
     for model in MODELS:
@@ -32,6 +33,8 @@ def ask(contents):
 
     return None
 
+
+
 #function that saves the chat.
 def save_chat(history, path, overwrite=False):
     data = [
@@ -50,6 +53,8 @@ def save_chat(history, path, overwrite=False):
 
     return True
 
+
+
 #loads data from a saved into the history inorder to continue with a chat
 def load_chat(path):
     try:
@@ -64,6 +69,8 @@ def load_chat(path):
             for item in data
         ]
 
+
+
 #creates the file at the path and returns the path
 def chat_path(name):
     name = name.strip()
@@ -73,12 +80,17 @@ def chat_path(name):
     SAVE_DIR.mkdir(exist_ok=True)
     return SAVE_DIR / f"{name}.json"
 
+
+
 # lists the chats that have been saved.
 def list_chats():
     if not SAVE_DIR.exists():
         return []
     return sorted(p.stem for p in SAVE_DIR.glob("*.json"))
 
+
+
+# helper function that allows a pick a specific chat
 def pick_chat(chat):
     names = list_chats()
 
@@ -93,6 +105,21 @@ def pick_chat(chat):
         choice = input("Enter chat name (type /new for a new chat.): ")
 
         if choice == "/new":
+            return []
+
+        path = chat_path(choice)
+
+        if path is None:
+            print("Invalid name.")
+            continue
+
+        history = load_chat(path)
+
+        if history is None:
+            print("No chat with that name.")
+            continue
+
+        return history
 
 
 
