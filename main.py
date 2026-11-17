@@ -42,7 +42,7 @@ def save_chat(history, path, overwrite=False):
     mode = "w" if overwrite else "x"
 
     try:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, mode, encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
     except FileExistsError:
@@ -73,6 +73,29 @@ def chat_path(name):
     SAVE_DIR.mkdir(exist_ok=True)
     return SAVE_DIR / f"{name}.json"
 
+# lists the chats that have been saved.
+def list_chats():
+    if not SAVE_DIR.exists():
+        return []
+    return sorted(p.stem for p in SAVE_DIR.glob("*.json"))
+
+def pick_chat(chat):
+    names = list_chats()
+
+    if not names:
+        return []
+
+    print("Saved chats: ")
+    for name in names:
+        print(f" {name} ")
+
+    while True:
+        choice = input("Enter chat name (type /new for a new chat.): ")
+
+        if choice == "/new":
+
+
+
 #offers the saving option and calls the save_history function.
 def offer_save(history):
     if history and history[-1].role == "user":
@@ -95,8 +118,8 @@ def offer_save(history):
                 print("Invalid name, dont use slashes.")
                 continue
 
-            if save_history(history, path):
-                print(f"Chat saved as {path.name}.json")
+            if save_chat(history, path):
+                print(f"Chat saved as {path.name}")
                 return
 
             print("That name is taken, pick another name.")
