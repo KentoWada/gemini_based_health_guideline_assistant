@@ -160,6 +160,8 @@ def chat():
     history = []
 
     try:
+        history = pick_chat()
+
         while True:
             user_text = input("you: ")
             if not user_text.strip():
