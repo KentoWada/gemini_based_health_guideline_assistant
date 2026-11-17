@@ -91,7 +91,7 @@ def list_chats():
 
 
 # helper function that allows a pick a specific chat
-def pick_chat(chat):
+def pick_chat():
     names = list_chats()
 
     if not names:
