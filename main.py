@@ -95,17 +95,17 @@ def pick_chat():
     names = list_chats()
 
     if not names:
-        return []
+        return [], None
 
     print("Saved chats: ")
     for name in names:
         print(f" {name} ")
 
     while True:
-        choice = input("Enter chat name (type /new for a new chat.): ")
+        choice = input("Enter chat name (type /new for a new chat.): ").strip()
 
         if choice == "/new":
-            return []
+            return [], None
 
         path = chat_path(choice)
 
@@ -119,7 +119,7 @@ def pick_chat():
             print("No chat with that name.")
             continue
 
-        return history
+        return history, path
 
 
 
@@ -158,9 +158,10 @@ def offer_save(history):
 #main chat loop
 def chat():
     history = []
+    path = None
 
     try:
-        history = pick_chat()
+        history, path = pick_chat()
 
         while True:
             user_text = input("you: ")
