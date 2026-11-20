@@ -180,7 +180,7 @@ def chat():
                 print(f"Bot: {reply}")
 
     except(KeyboardInterrupt, EOFError):
-        offer_save(history)
+        offer_save(history, path)
         print("\nBye.")
 
 chat()
