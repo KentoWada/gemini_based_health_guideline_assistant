@@ -10,6 +10,8 @@ RETRIES = 3
 RETRYABLES = (429, 500, 503, 504)
 SAVE_DIR = Path(__file__).parent / "chats"
 
+KNOWLEGE_FILE = Path(__file__).parent / "business_rules.txt"
+
 client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
 
 
@@ -32,6 +34,9 @@ def ask(contents):
                 time.sleep(2**attempt)
 
     return None
+
+def load_knowledge():
+    return KNOWLEGE_FILE.read_text("encoding=utf-8")
 
 
 
