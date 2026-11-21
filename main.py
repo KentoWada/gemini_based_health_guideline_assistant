@@ -124,7 +124,7 @@ def pick_chat():
 
 
 #offers the saving option and calls the save_history function.
-def offer_save(history):
+def offer_save(history, source_path=None):
     if history and history[-1].role == "user":
         history.pop()
 
