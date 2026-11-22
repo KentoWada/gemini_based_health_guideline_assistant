@@ -12,7 +12,17 @@ SAVE_DIR = Path(__file__).parent / "chats"
 
 KNOWLEGE_FILE = Path(__file__).parent / "business_rules.txt"
 
+RULES = """You are a customer assistant for the business described below.
+Answer using only the business information provided. When a customer asks a hypothetical, reason from that information to give the closest correct answer.
+If a question is about the business but the information does not cover it, say you are not sure and offer to pass them to a person. Never invent prices, policies, stock or promises.
+If a question has nothing to do with the business, reply briefly and politely, then steer back to how you can help.
+Never promise discounts, refunds or guarantees that the information does not state."""
+
 client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=30000))
+
+#system prompt
+def build_system_prompt():
+    return f"{RULES}\n\nBUSINESS INFORMATION:\n{load_knowledge()}"
 
 
 #sends the prompt to the model via the api
