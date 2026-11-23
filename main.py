@@ -26,13 +26,15 @@ def build_system_prompt():
 
 
 #sends the prompt to the model via the api
-def ask(contents):
+def ask(contents, system_prompt):
+    config = types.GenerateContentConfig(system_instruction=system_prompt)
     for model in MODELS:
         for attempt in range(RETRIES):
             try: 
                 response = client.models.generate_content(
                         model=model,
                         contents=contents,
+                        config=config,
                     )
                 return response.text
 
@@ -174,6 +176,7 @@ def offer_save(history, source_path=None):
 def chat():
     history = []
     path = None
+    system_prompt = build_system_prompt()
 
     try:
         history, path = pick_chat()
