@@ -1,10 +1,13 @@
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 from google.genai import types
 import uuid
 from core import ask, build_system_prompt
 
 
 app = Flask(__name__)
+CORS(app, origins=["https://localhost:5173"])
+
 SYSTEM_PROMPT = build_system_prompt()
 conversations = {}
 
