@@ -48,7 +48,7 @@ def ask(contents, system_prompt):
     return None
 
 def load_knowledge():
-    return KNOWLEGE_FILE.read_text("encoding=utf-8")
+    return KNOWLEGE_FILE.read_text(encoding="utf-8")
 
 
 
@@ -173,6 +173,7 @@ def offer_save(history, source_path=None):
 
 
 #main chat loop
+"""
 def chat():
     history = []
     path = None
@@ -202,3 +203,4 @@ def chat():
         print("\nBye.")
 
 chat()
+"""
