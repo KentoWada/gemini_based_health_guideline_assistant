@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Guideline Assistant | Red-flag check</title>
+		<meta name="description" content="Paste a patient description and highlight danger signs listed in the Uganda Clinical Guidelines (2023).">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="style.css">
+		<link rel="stylesheet" href="check.css">
+	</head>
+
+	<body>
+		<header class="site-header">
+			<div class="header-inner">
+				<a class="brand" href="index.html" aria-label="Guideline Assistant home">
+					<span class="brand-mark" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path d="M7 4.75h7.25L18.25 8.75V19.25H7a1.25 1.25 0 0 1-1.25-1.25V6A1.25 1.25 0 0 1 7 4.75Z" stroke="currentColor" stroke-width="1.5"/>
+							<path d="M14 4.75V8.75H18.25" stroke="currentColor" stroke-width="1.5"/>
+							<path d="M9 13h6M9 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+						</svg>
+					</span>
+					<span>Guideline Assistant</span>
+				</a>
+				<nav aria-label="Primary">
+					<ul class="nav-list">
+						<li><a class="nav-link" href="index.html">Ask</a></li>
+						<li><a class="nav-link is-active" href="check.html" aria-current="page">Red-flag check</a></li>
+						<li><a class="nav-link" href="about.html">About</a></li>
+					</ul>
+				</nav>
+			</div>
+		</header>
+
+		<div class="disclaimer" role="note">
+			<div class="disclaimer-inner">
+				<span class="disclaimer-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.5"/>
+						<path d="M12 7.5v5l3 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+					</svg>
+				</span>
+				<p>Decision support only. Always check the cited section.</p>
+			</div>
+		</div>
+
+		<main class="page-main">
+			<div class="container">
+				<div class="page-intro">
+					<h1>Red-flag check</h1>
+					<p>Paste a patient description. We highlight danger signs listed in the guideline.</p>
+				</div>
+
+				<div class="check-layout">
+					<section class="card" aria-labelledby="description-label">
+						<div class="card-body">
+							<form class="check-form" action="#" method="get">
+								<div>
+									<label class="field-label" id="description-label" for="patient_description">Patient description</label>
+									<textarea class="field check-input" id="patient_description" name="description" rows="7" placeholder="e.g. 5-year-old with fever for 3 days, had convulsions this morning, now unable to drink. Breathing normally."></textarea>
+								</div>
+								<div class="check-actions">
+									<button class="btn" type="submit">Check for red flags</button>
+								</div>
+							</form>
+						</div>
+					</section>
+
+					<section class="findings" id="findings" aria-labelledby="findings-heading">
+						<div class="findings-header">
+							<div class="flag-banner" id="total_findings" role="status">
+								<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<path d="M12 3.75 20.25 19.5H3.75L12 3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+									<path d="M12 9v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+									<circle cx="12" cy="15.75" r="0.75" fill="currentColor"/>
+								</svg>
+								<span>2 red flags found in this description</span>
+							</div>
+						</div>
+
+						<div class="card highlighted-card" id="highlighted_text">
+							<div class="card-body">
+								<p class="label" id="findings-heading">Highlighted text</p>
+								<p class="highlighted-text">5-year-old with fever for 3 days, had <mark class="flag">convulsions</mark>
+									this morning, now <mark class="flag">unable to drink</mark>. Breathing normally.</p>
+							</div>
+						</div>
+
+						<div class="flags-section" aria-label="Flag details">
+							<article class="flag-item">
+								<p class="flag-item-title">Convulsions</p>
+								<p class="flag-item-meta">Listed in UCG 2023 · Section [x.y] · p. [nn]</p>
+								<p class="flag-item-quote">[Quoted line from the guideline.]</p>
+							</article>
+
+							<article class="flag-item">
+								<p class="flag-item-title">Unable to drink</p>
+								<p class="flag-item-meta">Listed in UCG 2023 · Section [x.y] · p. [nn]</p>
+								<p class="flag-item-quote">[Quoted line from the guideline.]</p>
+							</article>
+						</div>
+
+						<p class="safety-note"><strong>No flag does not mean safe:</strong> this only checks signs listed in the
+						guideline.</p>
+					</section>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

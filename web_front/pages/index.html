@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guideline Assistant | Ask</title>
+  <meta name="description" content="Ask a question and get an answer quoted from the Uganda Clinical Guidelines (2023), with the source shown.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Guideline Assistant home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 4.75h7.25L18.25 8.75V19.25H7a1.25 1.25 0 0 1-1.25-1.25V6A1.25 1.25 0 0 1 7 4.75Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M14 4.75V8.75H18.25" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M9 13h6M9 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Guideline Assistant</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="index.html" aria-current="page">Ask</a></li>
+          <li><a class="nav-link" href="check.html">Red-flag check</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <div class="disclaimer-inner">
+      <span class="disclaimer-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 7.5v5l3 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <p>Decision support only. Always check the cited section.</p>
+    </div>
+  </div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-intro">
+        <h1>Ask the guidelines</h1>
+        <p>Answers come only from the Uganda Clinical Guidelines (2023), with the source shown.</p>
+      </div>
+
+      <section class="card" aria-labelledby="ask-label">
+        <div class="card-body">
+          <form class="ask-form" action="#" method="get">
+            <div>
+              <label class="field-label" id="ask-label" for="question_input">Your question</label>
+              <textarea class="field ask-input" id="question_input" name="question" rows="4" placeholder="e.g. What are the danger signs in a child with fever?"></textarea>
+            </div>
+            <div class="ask-actions">
+              <button class="btn" type="submit">Ask</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div class="examples" aria-label="Try an example">
+        <p class="examples-label">Try an example</p>
+        <div class="chip-row">
+          <button class="chip" type="button">Danger signs in a child with fever</button>
+          <button class="chip" type="button">Management of uncomplicated malaria</button>
+          <button class="chip" type="button">Antenatal care visits</button>
+        </div>
+      </div>
+
+      <div class="results" aria-live="polite">
+        <!-- Empty state (default) -->
+        <div class="empty-state" id="empty_state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M6 4.75h9.25L19.25 8.75V18A1.25 1.25 0 0 1 18 19.25H6A1.25 1.25 0 0 1 4.75 18V6A1.25 1.25 0 0 1 6 4.75Z" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <p class="empty-title">No question yet</p>
+          <p>Answers appear here with the exact source section.</p>
+        </div>
+
+        <!-- Answered state (hidden until wired up) -->
+        <div class="answer-state is-hidden" id="answer_state">
+          <p class="result-meta">You asked: <strong id="asked_reflection">What are the danger signs in a child with fever?</strong></p>
+
+          <div class="answer-layout">
+            <article class="card answer-card" id="answer_card" aria-labelledby="answer-heading">
+              <div class="card-body">
+                <p class="card-title" id="answer-heading">Answer · from UCG 2023</p>
+                <div class="answer-text">
+                  <p id="answer">[Short answer in plain words, taken only from the retrieved section. Placeholder text.]</p>
+                </div>
+
+                <div class="quote">
+                  <p id="quotation">&ldquo;[Exact quoted guideline text appears here, word for word. Doses are quoted, never rewritten.]&rdquo;</p>
+                </div>
+              </div>
+            </article>
+
+            <aside class="source source-panel" aria-labelledby="source-heading">
+              <p class="label" id="source-heading">Source</p>
+              <p class="source-ref" id="source_ref">UCG 2023 · Section [x.y] · p. [nn]</p>
+              <p class="source-excerpt" id="source_text">&hellip;surrounding passage from the guideline with the <mark class="hl">matched phrase</mark> highlighted so the reader can verify in seconds&hellip;</p>
+              <button class="btn-secondary btn-sm" type="button">Copy citation</button>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Refused state (hidden until wired up) -->
+        <div class="refusal is-hidden" id="rejected_question_card" role="status">
+          <p class="refusal-title">Not covered in the guidelines</p>
+          <p>We couldn&rsquo;t find this in UCG 2023, so we won&rsquo;t guess. Try rephrasing, or check the full guideline or a senior colleague.</p>
+          <button class="btn-secondary" type="button">Rephrase question</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+
+</html>

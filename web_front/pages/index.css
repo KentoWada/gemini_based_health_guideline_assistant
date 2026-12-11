@@ -1,0 +1,193 @@
+/* ===========================================
+   Ask page (index.html)
+   =========================================== */
+
+.ask-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ask-input {
+  min-height: 112px;
+}
+
+.ask-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ask-actions .btn {
+  min-width: 120px;
+}
+
+/* ---------- Try an example ---------- */
+.examples {
+  margin-top: 24px;
+}
+
+.examples-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* ---------- Results area ---------- */
+.results {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.result-meta {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.result-meta strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Answer + source: stack on mobile, side-by-side at 900px */
+.answer-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .answer-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.answer-card .card-body {
+  padding: 24px;
+}
+
+@media (min-width: 900px) {
+  .answer-card .card-body {
+    padding: 28px;
+  }
+}
+
+.answer-text {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.answer-text p {
+  margin: 0;
+}
+
+.answer-text p + p {
+  margin-top: 12px;
+}
+
+/* ---------- Source panel ---------- */
+.source-panel {
+  padding: 20px;
+}
+
+@media (min-width: 900px) {
+  .source-panel {
+    padding: 24px;
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.source-panel .btn-secondary {
+  margin-top: 16px;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px dashed #C9D6DF;
+  border-radius: var(--radius-lg);
+  background: #FAFCFD;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: #6A7C8D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.empty-state p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+/* ---------- Loading / skeleton ---------- */
+.loading-card .card-body {
+  padding: 24px;
+}
+
+.skeleton-header {
+  height: 12px;
+  width: 160px;
+  margin-bottom: 20px;
+}
+
+.skeleton-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-quote {
+  margin-top: 20px;
+  padding: 16px 16px 16px 18px;
+  background: #F3F7F8;
+  border-left: 4px solid #D3E3E2;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.skeleton-source {
+  min-height: 180px;
+}
+
+.skeleton-source .skeleton-line {
+  background: #DCE8EA;
+}
+
+/* Utility: hide sections until wired up (kept visible for styling review) */
+.is-hidden {
+  display: none !important;
+}
