@@ -719,6 +719,10 @@ mark.flag,
   border: 0;
 }
 
+.is-hidden {
+  display: none !important;
+}
+
 /* ---------- Extra shared states (Phase 1) ---------- */
 .copy-status {
   margin-top: 10px;

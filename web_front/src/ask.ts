@@ -4,17 +4,26 @@ import {
   hide,
   isAskAnswered,
   isAskRefused,
+  loadSessionState,
   postAsk,
   renderExcerptWithQuote,
   renderPlainText,
+  saveSessionState,
   setButtonLoading,
   setText,
   show,
   showErrorMessage,
   copyTextToClipboard,
 } from "./script";
+import type { AskAnswered, AskRefused } from "./script";
 
 type AskState = "empty" | "loading" | "answered" | "refused" | "error";
+
+const ASK_STATE_KEY = "ga.ask.state.v1";
+
+type SavedAskState =
+  | { version: 1; status: "answered"; question: string; result: AskAnswered }
+  | { version: 1; status: "refused"; question: string; result: AskRefused };
 
 const form = getRequiredElement<HTMLFormElement>("ask_form");
 const questionInput = getRequiredElement<HTMLTextAreaElement>("question_input");
@@ -103,11 +112,55 @@ function normalizeQuestion(raw: string): string {
 }
 
 function showLocalError(message: string): void {
+  resetOutputs();
   showErrorMessage(errorState, errorMessageEl, message);
-  hide(emptyState);
-  hide(loadingState);
-  hide(answerState);
-  hide(refusedState);
+  setState("error");
+}
+
+function renderAnswered(result: AskAnswered, question: string): void {
+  resetOutputs();
+  setText(askedReflection, result.question || question);
+  setText(answerEl, result.answer);
+  setText(quotationEl, `“${result.quote}”`);
+  setText(sourceRefEl, result.source.citation);
+  renderExcerptWithQuote(sourceTextEl, result.source.excerpt, result.source.quote_start, result.source.quote_end);
+  currentCitation = result.source.citation;
+  show(askedMeta);
+  setState("answered");
+}
+
+function renderRefused(result: AskRefused): void {
+  resetOutputs();
+  const message =
+    result.reason === "unverified"
+      ? "We found a possible answer, but we could not verify an exact quote from UCG 2023. Try rephrasing, or check the full guideline or a senior colleague."
+      : "We couldn’t find this in UCG 2023, so we won’t guess. Try rephrasing, or check the full guideline or a senior colleague.";
+  setText(refusalMessageEl, message);
+  setState("refused");
+}
+
+function saveAskState(state: SavedAskState): void {
+  saveSessionState(ASK_STATE_KEY, state);
+}
+
+function restoreAskState(): void {
+  const saved = loadSessionState<SavedAskState>(ASK_STATE_KEY);
+  if (!saved || saved.version !== 1) return;
+
+  if (saved.status === "answered" && isAskAnswered(saved.result)) {
+    const question = saved.question || saved.result.question || "";
+    questionInput.value = question;
+    lastQuestion = question;
+    renderAnswered(saved.result, question);
+    return;
+  }
+
+  if (saved.status === "refused" && isAskRefused(saved.result)) {
+    const question = saved.question || saved.result.question || "";
+    questionInput.value = question;
+    lastQuestion = question;
+    renderRefused(saved.result);
+  }
 }
 
 async function runAsk(questionRaw: string): Promise<void> {
@@ -125,40 +178,31 @@ async function runAsk(questionRaw: string): Promise<void> {
 
   lastQuestion = question;
   questionInput.value = question;
-  clearCopyStatus();
+  resetOutputs();
   setFormBusy(true);
   setState("loading");
 
   try {
     const result = await postAsk(question, { signal: controller.signal });
 
+    // Ignore stale responses from an older request.
+    if (activeController !== controller) return;
+
     if (isAskAnswered(result)) {
-      setText(askedReflection, result.question || question);
-      setText(answerEl, result.answer);
-      setText(quotationEl, `“${result.quote}”`);
-      setText(sourceRefEl, result.source.citation);
-      renderExcerptWithQuote(sourceTextEl, result.source.excerpt, result.source.quote_start, result.source.quote_end);
-      currentCitation = result.source.citation;
-      show(askedMeta);
-      setState("answered");
+      renderAnswered(result, question);
+      saveAskState({ version: 1, status: "answered", question, result });
       return;
     }
 
     if (isAskRefused(result)) {
-      const message =
-        result.reason === "unverified"
-          ? "We found a possible answer, but we could not verify an exact quote from UCG 2023. Try rephrasing, or check the full guideline or a senior colleague."
-          : "We couldn’t find this in UCG 2023, so we won’t guess. Try rephrasing, or check the full guideline or a senior colleague.";
-      setText(refusalMessageEl, message);
-      setState("refused");
+      renderRefused(result);
+      saveAskState({ version: 1, status: "refused", question, result });
       return;
     }
 
-    // Defensive fallback if backend shape changes unexpectedly.
     showLocalError("The server returned an unexpected response. Please try again.");
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    // Our request helper wraps aborts, but keep this guard simple.
+    if (activeController !== controller) return;
     const message = getErrorMessage(error);
     if (message === "The request was cancelled.") return;
     showLocalError(message);
@@ -201,17 +245,15 @@ rephraseBtn.addEventListener("click", () => {
 });
 
 retryBtn.addEventListener("click", () => {
-  if (lastQuestion) {
-    void runAsk(lastQuestion);
+  const value = lastQuestion || questionInput.value;
+  if (!value.trim()) {
+    questionInput.focus();
     return;
   }
-  if (questionInput.value.trim()) {
-    void runAsk(questionInput.value);
-    return;
-  }
-  questionInput.focus();
+  void runAsk(value);
 });
 
 // Initial state
 resetOutputs();
 setState("empty");
+restoreAskState();

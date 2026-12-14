@@ -237,3 +237,14 @@
 .sections-searched-list:empty {
   display: none;
 }
+
+.check-status-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--brand-700);
+}
+
+#total_findings_text:empty {
+  display: none;
+}

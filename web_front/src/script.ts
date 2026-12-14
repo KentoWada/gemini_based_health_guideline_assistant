@@ -8,10 +8,10 @@ export const APP_NAME = "Guideline Assistant";
 /** Backend base URL (Flask dev server). */
 export const API_BASE_URL = "http://127.0.0.1:5000";
 
-export const DEFAULT_TIMEOUT_MS = 90_000;
+export const DEFAULT_TIMEOUT_MS = 180_000;
 
 /* ---------------------------------- */
-/* API types (see API-reference.md)   */
+/* API types                          */
 /* ---------------------------------- */
 
 export type Source = {
@@ -434,4 +434,34 @@ export function getErrorMessage(error: unknown, fallback = "Something went wrong
   if (error instanceof ApiRequestError) return error.message;
   if (error instanceof Error && error.message) return error.message;
   return fallback;
+}
+
+/* ---------------------------------- */
+/* Session persistence helpers        */
+/* ---------------------------------- */
+
+export function saveSessionState<T>(key: string, value: T): void {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage errors (private mode/quota restrictions).
+  }
+}
+
+export function loadSessionState<T>(key: string): T | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSessionState(key: string): void {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors.
+  }
 }
