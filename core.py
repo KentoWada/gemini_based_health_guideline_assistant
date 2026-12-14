@@ -26,8 +26,15 @@ def build_system_prompt():
 
 
 #sends the prompt to the model via the api
-def ask(contents, system_prompt):
-    config = types.GenerateContentConfig(system_instruction=system_prompt)
+def ask(contents, system_prompt, json_mode=False):
+    
+    options = {"system_instruction": system_prompt}
+
+    if json_mode:
+        options["response_mime_type"] = "application/json"
+
+    config = types.GenerateContentConfig(**options)
+
     for model in MODELS:
         for attempt in range(RETRIES):
             try: 

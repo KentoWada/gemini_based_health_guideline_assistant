@@ -1,50 +1,80 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-from google.genai import types
-import uuid
-from core import ask, build_system_prompt
+from werkzeug.exceptions import HTTPException
+
+from answer import answer_with_retry
+from check import check_description
+from retrieval import load_store
 
 
 app = Flask(__name__)
-CORS(app, origins=["https://localhost:5173"])
+CORS(app, origins=["http://localhost:5173", "http://127.0.0.1:5173"])
 
-SYSTEM_PROMPT = build_system_prompt()
-conversations = {}
+STORE = load_store()
+MAX_QUESTION_CHARS = 500
+MAX_DESCRIPTION_CHARS = 2000
+
+
+def error(code, message, status):
+    return jsonify({"ok": False, "error": {"code": code, "message": message}}), status
+
+
+def read_text_field(name, max_chars):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict) or not isinstance(data.get(name), str):
+        return None, error("bad_request", f"{name} is required", 400)
+
+    text = data[name].strip()
+
+    if not text:
+        return None, error("bad_request", f"{name} is empty", 400)
+
+    if len(text) > max_chars:
+        return None, error("bad_request", f"{name} is too long", 400)
+
+    return text, None
+
 
 @app.get("/ping")
 def ping():
     return jsonify({"status": "ok"})
 
-@app.post("/chat")
-def post_chat():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict) or not isinstance(data.get("message"), str):
-        return jsonify({"error": "message is required"}), 400
 
-    message = data["message"].strip()
-    if not message:
-        return jsonify({"error": "message is empty"}), 400
+@app.post("/api/ask")
+def api_ask():
+    question, problem = read_text_field("question", MAX_QUESTION_CHARS)
 
-    conversation_id = data.get("conversation_id")
+    if problem:
+        return problem
 
-    if conversation_id is None:
-        conversation_id = uuid.uuid4().hex
-        history = []
+    result = answer_with_retry(STORE, question)
 
-    elif not isinstance(conversation_id, str) or conversation_id not in conversations:
-        return jsonify({"error": "unknown conversation"}), 404
+    if result.get("status") == "busy":
+        return error("busy", "The assistant is busy, please try again.", 503)
 
-    else:
-        history = conversations[conversation_id]
+    return jsonify(result)
 
-    history.append(types.Content(role="user", parts=[types.Part(text=message)]))
-    reply = ask(history, SYSTEM_PROMPT)
+@app.post("/api/check")
+def api_check():
+    description, problem = read_text_field("description", MAX_DESCRIPTION_CHARS)
 
-    if reply is None:
-        history.pop()
-        return jsonify({"error": "The assistant is busy, please try again."}), 503
+    if problem:
+        return problem
 
-    history.append(types.Content(role="model", parts=[types.Part(text=reply)]))
-    conversations[conversation_id] = history
+    result = check_description(STORE, description)
 
-    return jsonify({"reply": reply, "conversation_id": conversation_id})
+    if result.get("status") == "busy":
+        return error("busy", "The assistant is busy, please try again.", 503)
+
+    return jsonify(result)
+
+@app.errorhandler(HTTPException)
+def http_error(e):
+    return error("bad_request", e.description, e.code)
+
+
+@app.errorhandler(Exception)
+def unexpected(e):
+    app.logger.exception("unexpected error")
+    return error("internal", "Something went wrong.", 500)

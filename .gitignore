@@ -2,4 +2,5 @@ chats/
 business_rules.txt
 env/
 __pycache__/
+data/
 
