@@ -99,7 +99,7 @@ function setFormBusy(isBusy: boolean): void {
 }
 
 function normalizeQuestion(raw: string): string {
-  return raw.trim().replace(/\s+/g, " ");
+  return raw.trim();
 }
 
 function showLocalError(message: string): void {
