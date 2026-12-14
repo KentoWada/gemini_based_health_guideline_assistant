@@ -718,3 +718,22 @@ mark.flag,
   white-space: nowrap;
   border: 0;
 }
+
+/* ---------- Extra shared states (Phase 1) ---------- */
+.copy-status {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--brand-700);
+}
+
+.error-card .refusal-title {
+  color: #7A2E00;
+}
+
+.error-card {
+  border-color: #E7C59A;
+}
+
+.source-excerpt {
+  white-space: pre-wrap;
+}

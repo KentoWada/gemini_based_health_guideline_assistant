@@ -44,7 +44,7 @@
 						<path d="M12 7.5v5l3 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
 					</svg>
 				</span>
-				<p>Decision support only. Always check the cited section.</p>
+				<p>Decision support only. Not for patient care. Always check the cited UCG 2023 section.</p>
 			</div>
 		</div>
 
@@ -52,63 +52,96 @@
 			<div class="container">
 				<div class="page-intro">
 					<h1>Red-flag check</h1>
-					<p>Paste a patient description. We highlight danger signs listed in the guideline.</p>
+					<p>Paste a simulated patient description. We highlight danger signs listed in the Uganda Clinical Guidelines (2023). This is an academic prototype, not a diagnosis.</p>
 				</div>
 
 				<div class="check-layout">
 					<section class="card" aria-labelledby="description-label">
 						<div class="card-body">
-							<form class="check-form" action="#" method="get">
+							<form class="check-form" id="check_form" action="#" method="get" novalidate>
 								<div>
-									<label class="field-label" id="description-label" for="patient_description">Patient description</label>
-									<textarea class="field check-input" id="patient_description" name="description" rows="7" placeholder="e.g. 5-year-old with fever for 3 days, had convulsions this morning, now unable to drink. Breathing normally."></textarea>
+									<label class="field-label" id="description-label" for="patient_description">Patient description (simulated)</label>
+									<textarea class="field check-input" id="patient_description" name="description" rows="7" placeholder="e.g. 5-year-old with fever for 3 days, had convulsions this morning, now unable to drink. Breathing normally." aria-describedby="check_hint"></textarea>
+									<p class="field-hint" id="check_hint">Use a simulated description only. Do not enter real patient names or identifiable information.</p>
 								</div>
 								<div class="check-actions">
-									<button class="btn" type="submit">Check for red flags</button>
+									<button class="btn" id="check_submit_btn" type="submit">Check for red flags</button>
 								</div>
 							</form>
 						</div>
 					</section>
 
 					<section class="findings" id="findings" aria-labelledby="findings-heading">
-						<div class="findings-header">
-							<div class="flag-banner" id="total_findings" role="status">
-								<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-									<path d="M12 3.75 20.25 19.5H3.75L12 3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-									<path d="M12 9v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-									<circle cx="12" cy="15.75" r="0.75" fill="currentColor"/>
-								</svg>
-								<span>2 red flags found in this description</span>
+						<!-- Initial / empty state -->
+						<div class="findings-placeholder" id="check_empty_state">
+							<p class="placeholder-title">No check yet</p>
+							<p>Paste a simulated description and run the check. Findings will appear here with the guideline source.</p>
+						</div>
+
+						<!-- Loading state -->
+						<div class="findings-loading is-hidden" id="check_loading_state" aria-label="Checking description">
+							<div class="flag-banner flag-banner-muted">
+								<span>Checking the guideline&hellip;</span>
+							</div>
+							<div class="card">
+								<div class="card-body">
+									<div class="skeleton skeleton-line short"></div>
+									<div class="skeleton-block" style="margin-top: 14px;">
+										<div class="skeleton skeleton-line"></div>
+										<div class="skeleton skeleton-line"></div>
+										<div class="skeleton skeleton-line medium"></div>
+									</div>
+								</div>
 							</div>
 						</div>
 
-						<div class="card highlighted-card" id="highlighted_text">
-							<div class="card-body">
-								<p class="label" id="findings-heading">Highlighted text</p>
-								<p class="highlighted-text">5-year-old with fever for 3 days, had <mark class="flag">convulsions</mark>
-									this morning, now <mark class="flag">unable to drink</mark>. Breathing normally.</p>
+						<!-- Error state -->
+						<div class="refusal error-card is-hidden" id="check_error_state" role="alert">
+							<p class="refusal-title">Something went wrong</p>
+							<p id="check_error_message">We couldn&rsquo;t check this description right now. Please try again.</p>
+							<button class="btn-secondary" id="check_retry_btn" type="button">Try again</button>
+						</div>
+
+						<!-- Completed state -->
+						<div class="check-result is-hidden" id="check_result_state">
+							<div class="findings-header">
+								<div class="flag-banner" id="total_findings" role="status">
+									<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+										<path d="M12 3.75 20.25 19.5H3.75L12 3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+										<path d="M12 9v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+										<circle cx="12" cy="15.75" r="0.75" fill="currentColor"/>
+									</svg>
+									<span id="total_findings_text"></span>
+								</div>
+							</div>
+
+							<div class="card highlighted-card" id="highlighted_text_card">
+								<div class="card-body">
+									<p class="label" id="findings-heading">Highlighted text</p>
+									<p class="highlighted-text" id="highlighted_text"></p>
+								</div>
+							</div>
+
+							<div class="no-flags is-hidden" id="no_flags_state">
+								<p class="no-flags-title">No listed red flags found</p>
+								<p>No danger signs from the searched guideline sections were matched in this description. This does not mean the patient is safe.</p>
+							</div>
+
+							<div class="flags-section" id="flags_list" aria-label="Flag details">
+							</div>
+
+							<div class="result-footer">
+								<p class="safety-note"><strong>No flag does not mean safe:</strong> this only checks signs listed in the guideline, and a relevant section may not have been retrieved.</p>
+								<div class="sections-searched" id="sections_searched_wrap">
+									<p class="sections-searched-label">Sections searched</p>
+									<ul class="sections-searched-list" id="sections_searched_list"></ul>
+								</div>
 							</div>
 						</div>
-
-						<div class="flags-section" aria-label="Flag details">
-							<article class="flag-item">
-								<p class="flag-item-title">Convulsions</p>
-								<p class="flag-item-meta">Listed in UCG 2023 · Section [x.y] · p. [nn]</p>
-								<p class="flag-item-quote">[Quoted line from the guideline.]</p>
-							</article>
-
-							<article class="flag-item">
-								<p class="flag-item-title">Unable to drink</p>
-								<p class="flag-item-meta">Listed in UCG 2023 · Section [x.y] · p. [nn]</p>
-								<p class="flag-item-quote">[Quoted line from the guideline.]</p>
-							</article>
-						</div>
-
-						<p class="safety-note"><strong>No flag does not mean safe:</strong> this only checks signs listed in the
-						guideline.</p>
 					</section>
 				</div>
 			</div>
 		</main>
+		<script type="module" src="/src/check.ts"></script>
 	</body>
 </html>

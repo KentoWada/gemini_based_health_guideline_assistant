@@ -44,7 +44,7 @@
           <path d="M12 7.5v5l3 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
       </span>
-      <p>Decision support only. Always check the cited section.</p>
+      <p>Decision support only. Not for patient care. Always check the cited UCG 2023 section.</p>
     </div>
   </div>
 
@@ -52,18 +52,19 @@
     <div class="container">
       <div class="page-intro">
         <h1>Ask the guidelines</h1>
-        <p>Answers come only from the Uganda Clinical Guidelines (2023), with the source shown.</p>
+        <p>Answers come only from the Uganda Clinical Guidelines (2023), with the source shown. This is an academic prototype, not a clinical diagnosis tool.</p>
       </div>
 
       <section class="card" aria-labelledby="ask-label">
         <div class="card-body">
-          <form class="ask-form" action="#" method="get">
+          <form class="ask-form" id="ask_form" action="#" method="get" novalidate>
             <div>
               <label class="field-label" id="ask-label" for="question_input">Your question</label>
-              <textarea class="field ask-input" id="question_input" name="question" rows="4" placeholder="e.g. What are the danger signs in a child with fever?"></textarea>
+              <textarea class="field ask-input" id="question_input" name="question" rows="4" placeholder="e.g. What are the danger signs in a child with fever?" aria-describedby="ask_hint"></textarea>
+              <p class="field-hint" id="ask_hint">Ask a question about UCG 2023. The answer will include an exact quote and source.</p>
             </div>
             <div class="ask-actions">
-              <button class="btn" type="submit">Ask</button>
+              <button class="btn" id="ask_submit_btn" type="submit">Ask</button>
             </div>
           </form>
         </div>
@@ -71,14 +72,14 @@
 
       <div class="examples" aria-label="Try an example">
         <p class="examples-label">Try an example</p>
-        <div class="chip-row">
-          <button class="chip" type="button">Danger signs in a child with fever</button>
-          <button class="chip" type="button">Management of uncomplicated malaria</button>
-          <button class="chip" type="button">Antenatal care visits</button>
+        <div class="chip-row" id="example_chips">
+          <button class="chip" type="button" data-question="What are the danger signs in a child with fever?">Danger signs in a child with fever</button>
+          <button class="chip" type="button" data-question="What is the first-line treatment for uncomplicated malaria?">First-line treatment for uncomplicated malaria</button>
+          <button class="chip" type="button" data-question="How many antenatal care visits are recommended?">Antenatal care visits</button>
         </div>
       </div>
 
-      <div class="results" aria-live="polite">
+      <div class="results" id="results" aria-live="polite">
         <!-- Empty state (default) -->
         <div class="empty-state" id="empty_state">
           <div class="empty-icon" aria-hidden="true">
@@ -91,29 +92,61 @@
           <p>Answers appear here with the exact source section.</p>
         </div>
 
+        <!-- Loading state -->
+        <div class="answer-state is-hidden" id="loading_state" aria-label="Searching the guideline">
+          <p class="result-meta">Searching the guideline&hellip;</p>
+          <div class="answer-layout">
+            <article class="card answer-card loading-card" aria-hidden="true">
+              <div class="card-body">
+                <div class="skeleton skeleton-header"></div>
+                <div class="skeleton-block">
+                  <div class="skeleton skeleton-line"></div>
+                  <div class="skeleton skeleton-line"></div>
+                  <div class="skeleton skeleton-line medium"></div>
+                </div>
+                <div class="skeleton-quote">
+                  <div class="skeleton-block">
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line short"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <aside class="source source-panel skeleton-source" aria-hidden="true">
+              <div class="skeleton skeleton-line short"></div>
+              <div class="skeleton skeleton-line medium" style="margin-top: 14px;"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+            </aside>
+          </div>
+        </div>
+
         <!-- Answered state (hidden until wired up) -->
         <div class="answer-state is-hidden" id="answer_state">
-          <p class="result-meta">You asked: <strong id="asked_reflection">What are the danger signs in a child with fever?</strong></p>
+          <p class="result-meta">You asked: <strong id="asked_reflection"></strong></p>
 
           <div class="answer-layout">
             <article class="card answer-card" id="answer_card" aria-labelledby="answer-heading">
               <div class="card-body">
                 <p class="card-title" id="answer-heading">Answer · from UCG 2023</p>
                 <div class="answer-text">
-                  <p id="answer">[Short answer in plain words, taken only from the retrieved section. Placeholder text.]</p>
+                  <p id="answer"></p>
                 </div>
 
                 <div class="quote">
-                  <p id="quotation">&ldquo;[Exact quoted guideline text appears here, word for word. Doses are quoted, never rewritten.]&rdquo;</p>
+                  <p id="quotation"></p>
                 </div>
               </div>
             </article>
 
             <aside class="source source-panel" aria-labelledby="source-heading">
               <p class="label" id="source-heading">Source</p>
-              <p class="source-ref" id="source_ref">UCG 2023 · Section [x.y] · p. [nn]</p>
-              <p class="source-excerpt" id="source_text">&hellip;surrounding passage from the guideline with the <mark class="hl">matched phrase</mark> highlighted so the reader can verify in seconds&hellip;</p>
-              <button class="btn-secondary btn-sm" type="button">Copy citation</button>
+              <p class="source-ref" id="source_ref"></p>
+              <p class="source-excerpt" id="source_text"></p>
+              <button class="btn-secondary btn-sm" id="copy_citation_btn" type="button">Copy citation</button>
+              <p class="copy-status is-hidden" id="copy_status" role="status" aria-live="polite"></p>
             </aside>
           </div>
         </div>
@@ -121,12 +154,20 @@
         <!-- Refused state (hidden until wired up) -->
         <div class="refusal is-hidden" id="rejected_question_card" role="status">
           <p class="refusal-title">Not covered in the guidelines</p>
-          <p>We couldn&rsquo;t find this in UCG 2023, so we won&rsquo;t guess. Try rephrasing, or check the full guideline or a senior colleague.</p>
-          <button class="btn-secondary" type="button">Rephrase question</button>
+          <p id="refusal_message">We couldn&rsquo;t find this in UCG 2023, so we won&rsquo;t guess. Try rephrasing, or check the full guideline or a senior colleague.</p>
+          <button class="btn-secondary" id="rephrase_btn" type="button">Rephrase question</button>
+        </div>
+
+        <!-- Error state -->
+        <div class="refusal error-card is-hidden" id="error_state" role="alert">
+          <p class="refusal-title">Something went wrong</p>
+          <p id="error_message">We couldn&rsquo;t get an answer right now. Please try again.</p>
+          <button class="btn-secondary" id="retry_btn" type="button">Try again</button>
         </div>
       </div>
     </div>
   </main>
+  <script type="module" src="/src/ask.ts"></script>
 </body>
 
 </html>
