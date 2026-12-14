@@ -3,4 +3,4 @@ business_rules.txt
 env/
 __pycache__/
 data/
-
+/web_front/node_modules
